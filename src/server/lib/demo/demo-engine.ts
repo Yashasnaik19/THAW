@@ -8,6 +8,8 @@ import {
   getDemoScanResponse,
 } from './fixtures.ts';
 
+import { getDemoProofchain } from './demo-proofchains.ts';
+
 export const PREPARED_DEMO_LABEL = 'PREPARED DEMONSTRATION SCENARIO';
 
 export function runDemoScan(): ScanResponse {
@@ -19,8 +21,15 @@ export function runDemoAnalysis(fullName: string): AnalyzeResponse | null {
   if (!response) {
     return null;
   }
+  const proofchain = getDemoProofchain(fullName);
+  const diagnostic = {
+    ...response.diagnostic,
+    ...(proofchain ? { proofchain } : {}),
+  };
   return {
     ...response,
+    diagnostic,
+    ...(proofchain ? { proofchain } : {}),
     analysis_source: 'DEMO_FIXTURE',
     engine_version: 'demo-fixture-v3',
     ml_backend: 'rule-based',

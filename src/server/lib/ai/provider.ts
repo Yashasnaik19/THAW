@@ -2,6 +2,7 @@ import { analyzeRepositoryWithCoarena } from './analyzeRepository.ts';
 import { callCoarenaChat } from './coarena.ts';
 import { buildDeterministicDiagnostic } from '../../../lib/forensic/scoring.ts';
 import { classifyRepositoryRuleBased, THAW_ENGINE_VERSION } from '../../../lib/ml/taxonomy.ts';
+import { buildProofchainResult } from '../proofchain/evidence-graph.ts';
 import type { CompressedForensicsPayload } from '../../../types/repository.ts';
 import type { AnalyzeResponse, PackageIntelligenceItem } from '../../../types/diagnostic.ts';
 
@@ -41,12 +42,19 @@ export async function processRepositoryAnalysis(params: {
       registryCitations: [],
       classification,
     });
+    const proofchain = await buildProofchainResult({
+      repoFullName: forensics.repository.full_name,
+      forensics,
+      packageIntelligence,
+    });
+    diagnostic.proofchain = proofchain;
     return {
       full_name: forensics.repository.full_name,
       mode: 'LIVE',
       analyzed_at: new Date().toISOString(),
       forensics,
       diagnostic,
+      proofchain,
       rate_limit: null,
       analysis_source: 'RULE_BASED_AND_REGISTRY',
       engine_version: THAW_ENGINE_VERSION,
@@ -64,12 +72,20 @@ export async function processRepositoryAnalysis(params: {
       packageIntelligence,
     });
 
+    const proofchain = await buildProofchainResult({
+      repoFullName: forensics.repository.full_name,
+      forensics,
+      packageIntelligence,
+    });
+    coarenaResult.diagnostic.proofchain = proofchain;
+
     return {
       full_name: forensics.repository.full_name,
       mode: 'LIVE',
       analyzed_at: coarenaResult.analysisTimestamp,
       forensics,
       diagnostic: coarenaResult.diagnostic,
+      proofchain,
       rate_limit: null,
       analysis_source: 'COARENA_AI',
       engine_version: THAW_ENGINE_VERSION,

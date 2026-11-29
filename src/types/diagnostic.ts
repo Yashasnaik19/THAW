@@ -164,6 +164,8 @@ export interface ThenVsNowSummary {
   next_action: string;
 }
 
+import type { ProofchainResult } from './proofchain.ts';
+
 export interface ThawDiagnosticResult {
   verdict: Verdict;
   opportunity_score: number;
@@ -180,6 +182,7 @@ export interface ThawDiagnosticResult {
   patch_status: PatchStatus;
   patch_unavailable_reason: string | null;
   grounding_citations: GroundingCitation[];
+  proofchain?: ProofchainResult;
 }
 
 export type AnalysisSource =
@@ -210,6 +213,7 @@ export interface AnalyzeResponse {
   analysis_source: AnalysisSource;
   engine_version: string;
   ml_backend: MlExecutionBackend;
+  proofchain?: ProofchainResult;
   cache_hit?: boolean;
   cached_at?: string | null;
 }

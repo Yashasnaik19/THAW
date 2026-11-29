@@ -27,6 +27,8 @@ import { THAW_ENGINE_VERSION, classifyRepositoryRuleBased } from '../lib/ml/taxo
 import { buildDeterministicDiagnostic } from '../lib/forensic/scoring.ts';
 import { buildDeterministicRemixConcept } from '../lib/forensic/remix.ts';
 import { getAiProviderConfig, processRepositoryAnalysis, testCoarenaConnection } from './lib/ai/provider.ts';
+import { buildProofchainResult } from './lib/proofchain/evidence-graph.ts';
+import { getDemoProofchain } from './lib/demo/demo-proofchains.ts';
 import type { CompressedForensicsPayload, RepositoryCardData } from '../types/repository.ts';
 import type {
   AnalyzeResponse,
@@ -354,7 +356,46 @@ export function createApiRouter(): Router {
         return;
       }
       res.status(500).json({
-        error: err instanceof Error ? err.message : 'Failed to analyze repository with Cohere AI.',
+        error: err instanceof Error ? err.message : 'Failed to analyze repository with AI.',
+      });
+    }
+  });
+
+  router.get('/proofchain/:owner/:repo', async (req, res) => {
+    const { owner, repo } = req.params;
+    const fullName = `${owner}/${repo}`;
+
+    if (fullName.startsWith('thaw-showcase/')) {
+      const demoProofchain = getDemoProofchain(fullName);
+      if (demoProofchain) {
+        res.json(demoProofchain);
+        return;
+      }
+    }
+
+    try {
+      const bundle = await collectLiveEvidenceBundle({
+        owner,
+        repo,
+      });
+
+      const proofchain = await buildProofchainResult({
+        repoFullName: bundle.full_name,
+        forensics: bundle.forensics,
+        packageIntelligence: bundle.package_intelligence,
+      });
+
+      res.json(proofchain);
+    } catch (err) {
+      if (err instanceof GitHubApiError) {
+        res.status(err.isRateLimit ? 429 : err.status || 502).json({
+          error: err.message,
+          rate_limit: err.rateLimit,
+        });
+        return;
+      }
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to generate proofchain.',
       });
     }
   });

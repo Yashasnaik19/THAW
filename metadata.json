@@ -1,6 +1,6 @@
 {
-  "name": "THAW — Yesterday's Blocker. Today's Breakthrough.",
-  "description": "Zero-cost, API-key-free repository forensics platform combining browser-local Transformers.js embeddings, public package registries, and deterministic revival patch generation.",
+  "name": "THAW — Temporal Code Forensics & Blocker Resolution Engine",
+  "description": "AI-assisted temporal code forensics engine that identifies documented historical technical blockers, verifies their resolution through upstream ecosystem evidence, and generates traceable revival patches.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

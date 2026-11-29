@@ -14,6 +14,7 @@ import type { AnalyzeResponse } from '../../types/diagnostic.ts';
 import type { PatchGenerationResponse } from '../../types/patch.ts';
 import { cn, formatShortDate } from '../../lib/utils.ts';
 import { ThenVsNowPanel } from './ThenVsNowPanel.tsx';
+import { ProofGraphView } from './ProofGraphView.tsx';
 import { PatchPanel } from '../patch/PatchPanel.tsx';
 
 interface InvestigationViewProps {
@@ -212,6 +213,11 @@ export function InvestigationView({
           })}
         </div>
       </div>
+
+      {/* THAW Proofchain & 6-Stage Temporal Evidence Graph */}
+      {(analysis.proofchain || diagnostic.proofchain) && (
+        <ProofGraphView proofchain={(analysis.proofchain || diagnostic.proofchain)!} />
+      )}
 
       {/* Central Visual Element: THEN vs NOW Comparison */}
       <ThenVsNowPanel diagnostic={diagnostic} />
